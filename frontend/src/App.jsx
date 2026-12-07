@@ -11,6 +11,7 @@ import { GestionStock } from './components/GestionStock.jsx';
 import { VentaMesa } from './components/VentaMesa.jsx';
 import { CocinaView } from './components/CocinaView.jsx';
 import { CartaView } from './components/CartaView.jsx';
+import { CartaDigital } from './components/CartaDigital.jsx';
 import { GestionMesas } from './components/GestionMesas.jsx';
 import { Configuracion } from './components/Configuracion.jsx';
 import { ConsultaCajas } from './components/ConsultaCajas.jsx';
@@ -621,6 +622,8 @@ export default function App() {
           onEliminarProducto={store.eliminarProducto}
         />
     );
+  } else if (vistaActual === 'carta-digital' && esAdministrador) {
+    contenido = <CartaDigital onVolver={() => setVistaActual('home')} />;
   } else if (vistaActual === 'carta') {
     contenido = (
       <CartaView

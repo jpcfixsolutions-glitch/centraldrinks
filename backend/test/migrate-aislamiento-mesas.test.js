@@ -1,7 +1,8 @@
 import { after, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -16,9 +17,10 @@ const dbPath = join(tempDir, 'test.db');
 const dbUrl = `file:${dbPath}`;
 const client = createClient({ url: dbUrl });
 
-after(() => {
+after(async () => {
   client.close();
-  rmSync(tempDir, { recursive: true, force: true });
+  global.gc?.(); // Release native SQLite statements before Windows removes the fixture.
+  await rm(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test('repara usuarios y resguarda mesas/cuentas huérfanas', async () => {

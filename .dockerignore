@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/dist-menu
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.menu-storage
+deploy/secrets
+**/*.db
+**/*.log
+modulo-suscripcion
+backend/src/menu/demo.js

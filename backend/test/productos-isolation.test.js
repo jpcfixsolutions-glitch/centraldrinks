@@ -1,6 +1,7 @@
 import { after, before, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
@@ -67,9 +68,10 @@ beforeEach(async () => {
   );
 });
 
-after(() => {
+after(async () => {
   client.close();
-  rmSync(tempDir, { recursive: true, force: true });
+  global.gc?.(); // Release native SQLite statements before Windows removes the fixture.
+  await rm(tempDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
 });
 
 test('una venta no puede usar ni descontar stock de un producto de otra sede', async () => {

@@ -1,2 +1,9 @@
 node_modules/
 .env
+dist/
+dist-menu/
+.menu-storage/
+deploy/secrets/
+*.db
+*.db-shm
+*.db-wal

@@ -5,7 +5,11 @@
   "type": "module",
   "main": "src/server.js",
   "scripts": {
-    "test": "node --test",
+    "menu:receiver": "node src/menu/receiver.js",
+    "menu:demo": "node src/menu/demo.js",
+    "db:migrate-menu": "node src/db/migrate-menu.js",
+    "test": "node --expose-gc --test test/*.test.js",
+    "menu:maintenance": "node src/menu/maintenance.js",
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
     "db:migrate": "node src/db/migrate.js",
@@ -33,6 +37,7 @@
     "drizzle-orm": "^0.36.4",
     "express": "^4.21.1",
     "jsonwebtoken": "^9.0.2",
+    "sharp": "^0.35.6",
     "xlsx": "^0.18.5",
     "zod": "^3.23.8"
   }

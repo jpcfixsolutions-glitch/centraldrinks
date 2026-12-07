@@ -1,0 +1,47 @@
+# envsubst replaces MENU_PROJECT only. No administrative upstream exists here.
+server {
+    listen 8080;
+    server_name _;
+    root /usr/share/nginx/html;
+    server_tokens off;
+    autoindex off;
+    disable_symlinks on;
+    charset utf-8;
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 512;
+    gzip_types application/json application/javascript text/css image/svg+xml;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+
+    location = /health { access_log off; default_type text/plain; return 200 "ok\n"; }
+    location = / { return 302 /carta; }
+    location = /carta {
+        try_files /menu.html =404;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'" always;
+    }
+    location = /carta/ { return 308 /carta; }
+    location = /catalog/menu.json {
+        alias /srv/public/catalog/menu.json;
+        default_type application/json;
+        add_header Cache-Control "public, max-age=60, must-revalidate";
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location ~ ^/media/(products|branding|covers)/([a-f0-9]{64})\.webp$ {
+        alias /srv/public/media/$1/$2.webp;
+        default_type image/webp;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location /assets/ {
+        try_files $uri =404;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        add_header X-Content-Type-Options nosniff always;
+    }
+    location ~ /\. { deny all; }
+    location / { return 404; }
+}

@@ -141,3 +141,8 @@ Permisos por rol:
 
 - `administrador` ve todo (Stock, Cajas, Configuración).
 - `empleado` solo ve Home, Ventas y Mesas.
+
+## Carta digital QR
+
+Implementación y prueba local: [docs/CARTA_DIGITAL.md](docs/CARTA_DIGITAL.md).
+Despliegue manual en infraestructura JPCFIX: [docs/DEPLOY_UBUNTU_SERVER.md](docs/DEPLOY_UBUNTU_SERVER.md).

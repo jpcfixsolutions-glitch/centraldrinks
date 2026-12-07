@@ -1,0 +1,72 @@
+name: jpcfix-menu
+services:
+  menu:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.menu
+    user: "101:101"
+    group_add: ["${MENU_STORAGE_GID:-1000}"]
+    volumes:
+      - type: bind
+        source: ${MENU_STORAGE_PATH:?Configure persistent storage}/${MENU_PROJECT:?Configure project}/public
+        target: /srv/public
+        read_only: true
+        bind: { create_host_path: false }
+    networks: [menu_internal]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /var/cache/nginx:rw,noexec,nosuid,size=16m,uid=101,gid=101,mode=0750
+      - /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,uid=101,gid=101,mode=0750
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    pids_limit: 64
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  publisher:
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.publisher
+    env_file: .env
+    environment:
+      MENU_STORAGE_PATH: /srv/menu
+      MENU_RECEIVER_HOST: 0.0.0.0
+    volumes:
+      - type: bind
+        source: ${MENU_STORAGE_PATH:?Configure persistent storage}
+        target: /srv/menu
+        bind: { create_host_path: false }
+    networks: [menu_internal]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 256m
+    cpus: 1.0
+    pids_limit: 64
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+  tunnel:
+    image: cloudflare/cloudflared:2026.11.0
+    profiles: [tunnel]
+    command: tunnel --no-autoupdate --config /etc/cloudflared/config.yml run
+    user: "65532:65532"
+    volumes:
+      - ${CLOUDFLARED_CONFIG_PATH:?Configure cloudflared config}:/etc/cloudflared/config.yml:ro
+      - ${CLOUDFLARED_CREDENTIALS_PATH:?Configure tunnel credentials}:/run/secrets/tunnel.json:ro
+    networks: [menu_internal, tunnel_egress]
+    depends_on:
+      menu: { condition: service_healthy }
+      publisher: { condition: service_healthy }
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    logging: { driver: json-file, options: { max-size: 10m, max-file: "3" } }
+networks:
+  menu_internal: { internal: true }
+  tunnel_egress: {}

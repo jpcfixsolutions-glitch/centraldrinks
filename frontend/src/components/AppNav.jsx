@@ -61,6 +61,7 @@ export function AppNav({
   };
 
   const extraItems = [
+    esAdministrador && { id: 'carta-digital', label: 'Carta digital', icon: BookOpen },
     { id: 'carta', label: 'Carta', icon: BookOpen },
     { id: 'cocina', label: 'Cocina', icon: List },
     { id: 'cuentas', label: 'Cuentas', icon: Wallet },
@@ -106,6 +107,7 @@ export function AppNav({
             <BookOpen className="w-5 h-5" />
           </NavButton>
 
+          {esAdministrador && <NavButton active={active === 'carta-digital'} onClick={() => ir('carta-digital')} title="Carta digital"><BookOpen className="w-5 h-5" /></NavButton>}
           <NavButton active={active === 'cocina'} onClick={() => ir('cocina')} title="Cocina">
             <List className="w-5 h-5" />
           </NavButton>

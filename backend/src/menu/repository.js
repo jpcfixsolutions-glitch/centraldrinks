@@ -1,5 +1,6 @@
 import { client } from '../services/db.js';
 import { buildCatalog } from './catalog.js';
+import { menuStep } from './diagnostics.js';
 
 export async function configFor(sucursalId, executor = client) {
   const result = await executor.execute({ sql: 'SELECT c.*,t.target AS publication_target FROM menu_config c LEFT JOIN menu_publication_targets t ON t.sucursal_id=c.sucursal_id WHERE c.sucursal_id=?', args: [sucursalId] });
@@ -21,14 +22,14 @@ export async function productRows(sucursalId, executor = client, productId) {
 }
 
 export async function snapshot(sucursalId) {
-  const tx = await client.transaction('read');
+  const tx = await menuStep('snapshot.begin',()=>client.transaction('read'));
   try {
-    const config = await configFor(sucursalId, tx);
-    const rows = await productRows(sucursalId, tx);
-    const catalog = buildCatalog(config, rows);
-    await tx.commit();
+    const config = await menuStep('snapshot.config',()=>configFor(sucursalId, tx));
+    const rows = await menuStep('snapshot.products',()=>productRows(sucursalId, tx));
+    const catalog = await menuStep('snapshot.catalog',()=>buildCatalog(config, rows));
+    await menuStep('snapshot.commit',()=>tx.commit());
     return { config, catalog, rows };
-  } catch (error) { await tx.rollback(); throw error; }
+  } catch (error) { await menuStep('snapshot.rollback',()=>tx.rollback(),error); throw error; }
 }
 
 export async function updateConfig(sucursalId, data) {

@@ -9,6 +9,7 @@ import { configFor, productRows, snapshot, updateConfig, updateProducts } from '
 import { mediaPath, buildCatalog } from '../menu/catalog.js';
 import { uploadImage, mediaBaseFor, projectFor, storageDriver, validateMediaReference, publicationTargetFor } from '../menu/transport.js';
 import { synchronize } from '../menu/publisher.js';
+import { menuStep, menuDiagnostic } from '../menu/diagnostics.js';
 
 const router = Router();
 router.use(requireAuth, requireSucursal, requireRole('administrador', 'administrador_carta'));
@@ -42,9 +43,13 @@ function publicLocation(id) {
   return { publicUrl:url.href,qrReady:process.env.MENU_QR_READY==='true' && url.protocol==='https:' && !['localhost','127.0.0.1'].includes(url.hostname) };
 }
 async function state(id) {
-  const { config,catalog,rows:products } = await snapshot(id);
-  const categories = (await client.execute('SELECT id,nombre FROM categorias ORDER BY nombre')).rows.map(row => ({...row}));
-  return { config,products,categories,preview:buildCatalog({...config,published:1},products),...publicLocation(id),mediaBaseUrl:mediaBaseFor(id),pending:Number(config.revision)>Number(config.published_revision)||config.publication_target!==publicationTargetFor(id),publishedProducts:catalog.categories.reduce((n,c)=>n+c.products.length,0)+catalog.promotions.length };
+  const { config,catalog,rows:products } = await menuStep('snapshot',()=>snapshot(id));
+  const categories = (await menuStep('categories',()=>client.execute('SELECT id,nombre FROM categorias ORDER BY nombre'))).rows.map(row => ({...row}));
+  const preview = await menuStep('preview',()=>buildCatalog({...config,published:1},products));
+  const location = await menuStep('public-url',()=>publicLocation(id));
+  const mediaBaseUrl = await menuStep('media-base',()=>mediaBaseFor(id));
+  const pending = Number(config.revision)>Number(config.published_revision)||config.publication_target!==await menuStep('publication-target',()=>publicationTargetFor(id));
+  return { config,products,categories,preview,...location,mediaBaseUrl,pending,publishedProducts:catalog.categories.reduce((n,c)=>n+c.products.length,0)+catalog.promotions.length };
 }
 async function productState(branch,id) {
   const tx=await client.transaction('read');
@@ -55,7 +60,10 @@ async function productState(branch,id) {
     return {config,product,pending:Number(config.revision)>Number(config.published_revision)||config.publication_target!==publicationTargetFor(branch)};
   }catch(error){await tx.rollback();throw error;}
 }
-router.get('/',asyncHandler(async(req,res) => res.json(await state(req.user.sucursalId))));
+router.get('/',asyncHandler(async(req,res) => {
+  const data = await state(req.user.sucursalId);
+  await menuStep('response-json',()=>res.json(data));
+}));
 // Read-only internal catalog: reuse the commercial service, project only menu fields.
 router.get('/internal',asyncHandler(async(req,res) => {
   const products = await productsService.listar(req.user.sucursalId);
@@ -126,7 +134,10 @@ router.post('/retry',asyncHandler(async(req,res) => {
 // Keep validation errors local; do not change established commercial error handling.
 router.use((error,_req,res,next) => {
   if(error instanceof z.ZodError)return res.status(400).json({error:error.issues[0]?.message ?? 'Datos inválidos'});
-  if(!error.status || error.status>=500)return res.status(500).json({error:'No se pudo completar la operación de carta. Reintentá o revisá el estado de publicación.'});
+  if(!error.status || error.status>=500){
+    console.error(JSON.stringify(menuDiagnostic(error)));
+    return res.status(500).json({error:'No se pudo completar la operación de carta. Reintentá o revisá el estado de publicación.'});
+  }
   next(error);
 });
 export default router;

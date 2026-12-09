@@ -718,3 +718,64 @@ git ls-remote main refs/heads/juanjo refs/heads/main
 El informe final registrará las comprobaciones posteriores del envío. GitHub CLI está instalado pero sin sesión: no hay acceso autenticado de esa herramienta para consultar despliegues Vercel. No se afirma que una consulta Git pruebe ausencia de despliegues; la comprobación del panel sigue pendiente si no se obtiene acceso. Builds automáticos deben seguir suspendidos y no se modifica su configuración.
 
 La restricción comercial de Vercel Hobby sigue sin resolver; se mantiene prevista la migración al servidor propio JPCFIX, sin cambiar plan ni adaptar infraestructura en esta operación.
+
+### Resultado posterior del envío
+
+- **Commit creado y push de juanjo completado**, mensaje exacto autorizado: `feat: implement optimized digital menu for Club 22`.
+- SHA completo local y remoto: **e75669de378284e940e5d679b1517ce338d0da38**. Verificado mediante `git ls-remote` después del push; los 102 archivos del inventario, el propio índice y los tres recursos aprobados están en el árbol de ese commit. Sus hashes visuales coinciden. El mismo SHA remoto identifica el mismo árbol completo recibido por GitHub.
+- **80 cambios en el commit**; el resto de archivos de la entrega ya estaba en el checkpoint anterior. Se retiraron únicamente dos líneas vacías finales detectadas por el control del índice; `git diff --cached --check` pasó. Revisión de secretos efectivos y archivos excluidos sobre las rutas preparadas y su contenido en el índice: sin hallazgos.
+- `refs/heads/main` local y remoto permanece en **53dee721d180e7374e313b9efff9d4ad9a2c62be**, sin modificación. Sin merge, rebase ni force push.
+- GitHub comunicó al enviar una transferencia del repositorio: URL canónica **https://github.com/jpcfixsolutions-glitch/centraldrinks.git**. La URL configurada de mateoandres02 redirigió correctamente. Lecturas `ls-remote` de ambas URLs confirman exactamente los mismos SHA de juanjo y main. No se cambió la configuración del remoto; actualizar esa URL es una tarea administrativa posterior.
+- Árbol de trabajo limpio inmediatamente después del push. **Esta anotación posterior queda sólo local y sin commit**, para registrar el SHA y la verificación remota sin crear un segundo commit no solicitado; el resto de la entrega y el apartado 20 previo están enviados. No hacer amend/force push para incorporar este resultado.
+- No se dispuso de acceso autenticado a Vercel para comprobar su lista de despliegues. **Ausencia de despliegues activos nuevos: pendiente de confirmación en el panel**; no inferida del resultado Git. No se lanzó ningún comando de despliegue ni se reactivaron builds o cambiaron variables.
+- No se consultó/escribió Turso ni Supabase ni se ejecutaron migraciones. Se conservan las restricciones de Hobby y el plan de futura migración al servidor JPCFIX.
+
+## 21. Integración controlada con main · 09/12/2026
+
+El usuario autoriza exclusivamente incorporar la anotación pendiente, integrar por fast-forward y enviar **main**, conservando **juanjo** y volviendo a ella al terminar. Confirmación manual aportada: ambos proyectos Vercel conectados a `jpcfixsolutions-glitch/centraldrinks`, rama productiva main, builds suspendidos, ambos despliegues todavía en `53dee72`, sin nuevos despliegues después del push anterior. Esta confirmación resuelve el pendiente visual del apartado 20; no es una inspección directa nueva del agente.
+
+### Comprobaciones previas realizadas
+
+- `git fetch main` completado. El alias del remoto sigue siendo **main**, no origin; URL configurada anterior con redirección GitHub ya verificada. No se modifica esa configuración en esta operación.
+- `refs/remotes/main/main` y `refs/heads/main`: **53dee721d180e7374e313b9efff9d4ad9a2c62be**.
+- `refs/remotes/main/juanjo` y `refs/heads/juanjo`: **e75669de378284e940e5d679b1517ce338d0da38**.
+- Única modificación local pendiente: la anotación posterior de este checklist. Se conserva mediante un commit separado de documentación junto con este apartado. Sin cambios funcionales.
+- main es ancestro de juanjo: integración fast-forward posible, sin divergencia ni conflictos. Ante cambios remotos posteriores o rechazo del push, detenerse; no hacer rebase, resolución automática ni force push.
+- Revisión acotada de los **340 archivos versionados**: sin coincidencias con secretos efectivos de backend/.env, patrones de secret key/JWT completos, archivos de entorno privados ni cabeceras SQLite. Los 102 archivos inventariados y el propio inventario están versionados, y los tres recursos visuales conservan sus hashes aprobados. No se repiten builds ni auditorías de rendimiento. El repositorio es público: no incorporar datos/expedientes privados aunque existan exclusiones del build.
+
+### Operaciones autorizadas y verificación del resultado
+
+Después del commit de documentación, el SHA de ese commit será el objetivo del fast-forward y del push de main. Se integra únicamente ese historial ya revisado:
+
+```powershell
+git switch main
+git merge --ff-only refs/heads/juanjo
+git push main refs/heads/main:refs/heads/main
+git ls-remote main refs/heads/main refs/heads/juanjo
+git switch juanjo
+```
+
+Comprobar que main local y remoto coinciden con el SHA del commit de documentación y que el código entregado sigue idéntico a `e75669d`: sólo cambia este checklist. El remoto juanjo puede permanecer en `e75669d` porque esta autorización sólo envía **main**; juanjo local conserva además el commit documental, sin perder ni borrar la rama. El código productivo anterior **53dee721d180e7374e313b9efff9d4ad9a2c62be** debe seguir siendo ancestro y recuperable en el historial. El resultado real y el SHA completo se registrarán en el informe final de integración, sin crear otro commit autorreferencial ni dejar una nueva anotación pendiente en el árbol de trabajo.
+
+### Recuperación preparada, no ejecutada
+
+La integración Git no cambia el despliegue actualmente en servicio. Para revertir posteriormente el código integrado, **sólo con autorización nueva**, verificar árbol limpio, actualizar referencias y seleccionar como límite el SHA final de esta integración, nunca un main futuro que pudiera incorporar trabajo ajeno:
+
+```powershell
+git fetch main
+git switch main
+git pull --ff-only main main
+# Sustituir SHA_FINAL_INTEGRADO por el SHA completo del informe de esta etapa.
+git revert --no-commit 53dee721d180e7374e313b9efff9d4ad9a2c62be..SHA_FINAL_INTEGRADO
+# Si aparece un conflicto: detenerse; git revert --abort cancela la secuencia.
+# Revisar el diff antes de autorizar el commit de recuperacion.
+git commit -m "revert: restore pre-menu application code"
+git push main refs/heads/main:refs/heads/main
+git switch juanjo
+```
+
+No usar reset remoto ni force push. Esto revierte archivos, **no datos ni esquema**: no ejecutar migraciones inversas ni restaurar respaldos sobre operaciones comerciales recientes. Un eventual rollback de Vercel sería una operación distinta, con autorización separada, usando el artefacto anterior registrado y sin redeploy automático.
+
+### Restricciones conservadas
+
+Sin despliegue, cambios de variables, reactivación de builds, migraciones, escrituras Turso/Supabase, usuarios nuevos o publicaciones. **MENU_ENABLED=false y MENU_QR_READY=false** permanecen en la configuración productiva preparada: no se cambian ni se afirma una nueva inspección remota de sus valores. Ambas cartas continúan sin autorización de publicación. La limitación comercial de Hobby permanece sin resolver y el despliegue queda pendiente hasta resolver el alojamiento; sigue prevista la migración al servidor propio JPCFIX. No se cambia el plan ni la visibilidad pública del repositorio.

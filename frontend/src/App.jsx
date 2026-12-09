@@ -11,6 +11,8 @@ import { GestionStock } from './components/GestionStock.jsx';
 import { VentaMesa } from './components/VentaMesa.jsx';
 import { CocinaView } from './components/CocinaView.jsx';
 import { CartaView } from './components/CartaView.jsx';
+import { MenuWorkspace } from './components/MenuWorkspace.jsx';
+import { MenuSyncNotice } from './components/MenuSyncNotice.jsx';
 import { CartaDigital } from './components/CartaDigital.jsx';
 import { GestionMesas } from './components/GestionMesas.jsx';
 import { Configuracion } from './components/Configuracion.jsx';
@@ -73,7 +75,7 @@ export default function App() {
   const syncGenRef = useRef(0);
 
   const tieneSedeOperativa =
-    usuarioActual?.rol !== 'creador' &&
+    usuarioActual?.rol !== 'creador' && usuarioActual?.rol !== 'administrador_carta' &&
     Number.isInteger(Number(usuarioActual?.sucursalId)) &&
     Number(usuarioActual?.sucursalId) > 0;
   const store = useDataStore({ enabled: !!usuarioActual && tieneSedeOperativa });
@@ -506,6 +508,8 @@ export default function App() {
     return <SuscripcionPanel onLogout={handleLogout} />;
   }
 
+  if (usuarioActual.rol === 'administrador_carta') return <MenuWorkspace user={usuarioActual} onLogout={handleLogout}/>;
+
   // ── Estado de suscripción ────────────────────────────────────────────────
   const suscripcion = usuarioActual.suscripcion ?? null;
   const suscripcionExpirada = suscripcion?.estado === 'expirada';
@@ -623,7 +627,7 @@ export default function App() {
         />
     );
   } else if (vistaActual === 'carta-digital' && esAdministrador) {
-    contenido = <CartaDigital onVolver={() => setVistaActual('home')} />;
+    contenido = <CartaDigital onVolver={() => setVistaActual('home')} onSaved={store.aplicarProductoCarta} />;
   } else if (vistaActual === 'carta') {
     contenido = (
       <CartaView
@@ -1195,6 +1199,7 @@ export default function App() {
           fechaVencimiento={suscripcion.fechaVencimiento}
         />
       )}
+      <MenuSyncNotice />
       <Sidebar active={vistaActual} />
       <div className="min-h-screen flex flex-col md:ml-16 pb-20 md:pb-0">{contenido}</div>
       <AbrirCajaModal

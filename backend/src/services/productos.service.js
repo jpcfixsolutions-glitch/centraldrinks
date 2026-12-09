@@ -197,11 +197,11 @@ export async function crear(data, sucursalId) {
   };
 }
 
-export async function actualizar(id, data, sucursalId) {
+export async function actualizar(id, data, sucursalId, executor = db) {
   const sedeId = exigirSucursalId(sucursalId);
   const { componentes, ...productoData } = data;
 
-  const [existente] = await db
+  const [existente] = await executor
     .select({ id: productos.id })
     .from(productos)
     .where(and(eq(productos.id, id), eq(productos.sucursalId, sedeId)))
@@ -221,10 +221,10 @@ export async function actualizar(id, data, sucursalId) {
 
   const where = and(eq(productos.id, id), eq(productos.sucursalId, sedeId));
 
-  const [actualizado] = await db.update(productos).set(productoData).where(where).returning();
+  const [actualizado] = await executor.update(productos).set(productoData).where(where).returning();
   if (!actualizado) return null;
 
-  const componentesGuardados = await obtenerComponentes(id, sedeId);
+  const componentesGuardados = await obtenerComponentes(id, sedeId, executor);
   return {
     ...actualizado,
     componentes: componentesGuardados,

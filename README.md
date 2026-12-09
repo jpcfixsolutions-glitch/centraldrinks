@@ -145,4 +145,5 @@ Permisos por rol:
 ## Carta digital QR
 
 Implementación y prueba local: [docs/CARTA_DIGITAL.md](docs/CARTA_DIGITAL.md).
-Despliegue manual en infraestructura JPCFIX: [docs/DEPLOY_UBUNTU_SERVER.md](docs/DEPLOY_UBUNTU_SERVER.md).
+Despliegue vigente Vercel + Supabase: [docs/DEPLOY_VERCEL.md](docs/DEPLOY_VERCEL.md).
+Servidor propio, alternativa conservada: [docs/DEPLOY_UBUNTU_SERVER.md](docs/DEPLOY_UBUNTU_SERVER.md).

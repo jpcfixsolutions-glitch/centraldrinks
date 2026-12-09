@@ -1,0 +1,30 @@
+/* Fixed rail: expansion overlays the page, keeping all content geometry stable. */
+.menu-with-sidebar{--menu-rail-width:76px;--menu-open-width:248px}
+.menu-workspace-main{min-width:0;margin-left:var(--menu-rail-width)}
+.menu-desktop-sidebar{position:fixed;inset:0 auto 0 0;z-index:40;display:flex;flex-direction:column;width:var(--menu-rail-width);padding:16px 12px;background:#18181b;border-right:1px solid #27272a;transition:width .2s ease;overflow:hidden}
+.menu-side-brand{height:52px;display:flex;align-items:center;gap:12px;white-space:nowrap;margin-bottom:24px;flex-shrink:0}
+.menu-side-brand>button{display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;background:#dc2626;color:#fff;border:0;border-radius:10px;font-size:.85rem;font-weight:700}
+.menu-side-links{display:flex;flex-direction:column;gap:8px;flex:1;min-height:0}
+.menu-side-links button{display:flex;align-items:center;gap:12px;min-height:48px;width:100%;padding:12px 14px;border:1px solid transparent;border-radius:9px;color:#d4d4d8;background:transparent;text-align:left;white-space:nowrap;font-size:.875rem;transition:background .15s ease,color .15s ease;overflow:hidden}
+.menu-side-links button:hover{background:#27272a;color:#fff}
+.menu-side-links button[aria-current=page]{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.menu-side-links svg{width:20px;height:20px;flex-shrink:0}
+.menu-side-links .menu-side-logout{margin-top:auto}
+.menu-side-label{opacity:0;visibility:hidden;transition:opacity .2s ease}
+.menu-with-sidebar .menu-workspace-header{justify-content:flex-start}
+.menu-side-scrim{position:fixed;inset:0;z-index:39;border:0;background:#0006;display:none}
+.menu-with-sidebar button:focus-visible{outline:2px solid #f87171;outline-offset:3px}
+/* A keyboard user can also reveal the labels without needing a pointing device. */
+.menu-desktop-sidebar:has(:focus-visible){width:var(--menu-open-width)}
+.menu-desktop-sidebar:has(:focus-visible) .menu-side-label{opacity:1;visibility:visible}
+@media(hover:hover) and (pointer:fine){
+  .menu-desktop-sidebar:hover{width:var(--menu-open-width)}
+  .menu-desktop-sidebar:hover .menu-side-label{opacity:1;visibility:visible}
+}
+@media(hover:none),(pointer:coarse),(max-width:767px){
+  .menu-sidebar-touch-open .menu-desktop-sidebar{width:var(--menu-open-width)}
+  .menu-sidebar-touch-open .menu-side-label{opacity:1;visibility:visible}
+  .menu-sidebar-touch-open .menu-side-scrim{display:block}
+}
+@media(max-width:767px){.menu-with-sidebar .menu-workspace-header{padding:16px}.menu-workspace-header p{line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.menu-desktop-sidebar,.menu-side-label{transition:none}}

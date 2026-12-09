@@ -1,0 +1,534 @@
+{
+  "date": "2026-12-09",
+  "branch": "juanjo",
+  "baseMain": "53dee721d180e7374e313b9efff9d4ad9a2c62be",
+  "scope": "Cambios acumulados respecto de main y archivos nuevos; incluye este inventario. No modifica el indice Git.",
+  "files": [
+    {
+      "file": ".dockerignore",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": ".gitattributes",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": ".gitignore",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": ".vercelignore",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "README.md",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/.env.example",
+      "git": "incluir",
+      "purpose": "plantilla-sin-secretos"
+    },
+    {
+      "file": "backend/.vercelignore",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/package-lock.json",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/package.json",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/pnpm-lock.yaml",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/app.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/controllers/usuarios.controller.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/db/menu-schema.sql",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/db/migrate-menu-role.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/db/migrate-menu.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/db/schema.sql",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/catalog.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/commercialImport.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/demo.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/images.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/importCommercialTest.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/maintenance.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/measure.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/publicationLock.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/publisher.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/receiver.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/menu/repository.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/storage.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/supabaseStorage.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/transport.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/menu/verify-supabase.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/src/middleware/auth.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/models/usuarios.model.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/routes/index.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/routes/menu.routes.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/src/services/productos.service.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "backend/test/auth-sucursal.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/menu-commercial-import.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/menu-role.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/menu-supabase.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/menu.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/mesas-isolation.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/migrate-aislamiento-mesas.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/productos-isolation.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "backend/test/support/fake-supabase.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/Dockerfile.menu",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/Dockerfile.publisher",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/cloudflared.example.yml",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/menu/recursos-aprobados.json",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/menu/roma-696.visual.json",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/nginx/menu.conf.template",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/scripts/backup-menu.sh",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/scripts/prepare-menu-storage.sh",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "deploy/vercel.menu.json",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docker-compose.dev.yml",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docker-compose.yml",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/ADMINISTRACION_CARTA.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/AUDITORIA_RENDIMIENTO.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/CARTA_DIGITAL.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/CARTA_DIGITAL_SERVIDOR_PROPIO.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/CHECKLIST_PRODUCCION.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/DEPLOY_UBUNTU_SERVER.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/DEPLOY_VERCEL.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/FINALIZACION_CARTA.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "docs/PRUEBAS_PROPAGACION_CARTA.md",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "frontend/.env.example",
+      "git": "incluir",
+      "purpose": "plantilla-sin-secretos"
+    },
+    {
+      "file": "frontend/.vercelignore",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/menu.html",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/package-lock.json",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/package.json",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/pnpm-lock.yaml",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/scripts/check-menu-build.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/App.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/AppNav.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/CartaDigital.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/MenuProductModal.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/MenuSyncNotice.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/MenuWorkspace.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/cartaDigital.css",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/components/menuWorkspace.css",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/hooks/useDataStore.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/lib/api.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/lib/menuDraft.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/lib/menuImages.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/lib/menuProducts.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/MenuPage.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/assets/README.md",
+      "git": "incluir",
+      "purpose": "recurso-visual-aprobado"
+    },
+    {
+      "file": "frontend/src/menu/assets/club22-interior-1086.webp",
+      "git": "incluir",
+      "purpose": "recurso-visual-aprobado"
+    },
+    {
+      "file": "frontend/src/menu/assets/club22-interior-768.webp",
+      "git": "incluir",
+      "purpose": "recurso-visual-aprobado"
+    },
+    {
+      "file": "frontend/src/menu/assets/club22-logo-definitivo.webp",
+      "git": "incluir",
+      "purpose": "recurso-visual-aprobado"
+    },
+    {
+      "file": "frontend/src/menu/loadCatalog.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/location.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/main.jsx",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/menu.css",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/src/menu/validateCatalog.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/test/menu-draft.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "frontend/test/menu-products.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "frontend/test/menu.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "frontend/test/suscripcion.test.js",
+      "git": "incluir",
+      "purpose": "documentacion-pruebas-herramientas-manuales"
+    },
+    {
+      "file": "frontend/vercel.json",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/vite.config.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    },
+    {
+      "file": "frontend/vite.menu.config.js",
+      "git": "incluir",
+      "purpose": "codigo-configuracion-build"
+    }
+  ],
+  "excluded": [
+    ".env y variantes privadas (excepto .env.example)",
+    "node_modules/",
+    ".vercel/",
+    ".menu-storage/",
+    "dist/ y dist-menu/",
+    "SQLite, WAL, SHM, journals, logs y respaldos",
+    "cuatro recursos visuales obsoletos archivados fuera del repositorio",
+    "artefacto accidental de ayuda de less retirado del checkpoint"
+  ],
+  "note": "Pruebas y herramientas se conservan en Git para trazabilidad; no son entradas del runtime. .vercelignore controla envios CLI; el build Git usa el grafo de imports y el trazado de funciones.",
+  "inventoryFile": {
+    "file": "deploy/menu/archivos-entrega.json",
+    "git": "incluir",
+    "note": "Documento indice de los 102 archivos enumerados; se incluye ademas de ellos, como declara scope."
+  }
+}

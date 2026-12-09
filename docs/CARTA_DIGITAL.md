@@ -1,166 +1,132 @@
-# Carta digital QR · JPCFIX
+# Carta digital QR · Club 22
 
-Implementación local, sin despliegue ni modificación de la base de producción. Fecha de entrega: 1 de diciembre de 2026, Argentina.
+Arquitectura vigente desde el 7 de diciembre de 2026: **Turso + Supabase Storage + frontend estático en Vercel**. No se realizó push, merge, despliegue ni migración en producción. El trabajo continúa exclusivamente en la rama juanjo.
 
-## Diagnóstico inicial y decisiones
+## Estado inicial y desarrollo reutilizado
 
-El proyecto tiene dos aplicaciones JavaScript ESM: `backend/` usa Express 4, Drizzle ORM, `@libsql/client`, Zod y JWT; `frontend/` usa React 18, Vite y Tailwind. `backend/vercel.json` mantiene el alojamiento administrativo existente. No había almacenamiento persistente propio ni frontend público independiente.
+El checkout estaba limpio en juanjo, con el respaldo local bc06e9e. Ya existían panel de cuatro pestañas, carta React/Vite independiente, metadatos públicos, revisión persistente, procesamiento WebP, publicación local atómica y receptor HMAC. Las pruebas iniciales aprobaron 30 casos de backend y 9 de frontend. Los tests frontend emitían avisos de escaneo/HMR al cerrar Vite; se ajustó su configuración, sin modificar el comportamiento del sistema.
 
-La fuente de verdad es `productos`, aislada por `sucursal_id`. `productos.service.js` es compartido por Carta, Stock, ventas y comandas. Existen dos precios: la carta digital publica exclusivamente `precio_mesa`, el utilizado para consumir en el local. `precio_mostrador`, costos, stock numérico y componentes nunca se exportan. Cambiar el precio desde Carta/Stock usa la lógica original; el apartado nuevo no crea otro precio.
+Se conservaron Express, Drizzle, libSQL/Turso, JWT, las pantallas existentes y la lógica comercial. No se creó otro catálogo, administrador ni servicio de pedidos. Docker, Nginx, receptor privado y scripts del servidor propio permanecen disponibles como alternativa. Su documentación anterior se conserva en CARTA_DIGITAL_SERVIDOR_PROPIO.md y DEPLOY_UBUNTU_SERVER.md.
 
-Las categorías son globales. Una modificación de nombre afecta a todas las sucursales que la utilizan. Las promociones son productos de la categoría exacta `Promociones`, relacionados mediante `promocion_items`; la disponibilidad resulta del mínimo de stock/cantidad de sus componentes. Se conserva esa convención existente.
+## Fuente de verdad y sucursales
 
-`activo` controla la disponibilidad interna; `menu_products.visible` controla únicamente la visibilidad pública. La disponibilidad pública admite stock, disponible manualmente o agotado manualmente. Un producto inactivo internamente no se publica; ocultar o agotar públicamente no modifica `activo`, precios ni stock.
+La fuente comercial es productos, aislada por sucursal_id. La carta publica precio_mesa; no publica precio_mostrador, costos, márgenes, stock numérico, ventas, empleados ni componentes internos de promociones. Editar el precio desde Carta/Stock conserva el servicio original y dispara la publicación correspondiente.
 
-La autenticación verifica el usuario actual en la base y requiere sucursal; el rol `administrador` es obligatorio en todas las rutas nuevas. El rol `creador` sin sucursal conserva sus funciones existentes y no tiene acceso administrativo a una carta ajena.
+Las categorías son globales y su cambio sincroniza las sucursales afectadas. Las promociones siguen siendo productos de la categoría Promociones; su disponibilidad usa el stock efectivo de sus componentes. Las comandas abiertas no generan publicaciones por cada selección: el descuento de stock sucede al confirmar la venta, dentro de la transacción existente.
 
-Los cambios comerciales están concentrados en `productos.service.js`, `categorias.service.js`, `ventas.service.js` y `botellasBarra.service.js`. Las comandas abiertas de `mesaCuentas.service.js` no descuentan stock: la venta confirmada lo descuenta dentro de su transacción. No se modificó ese comportamiento. Los scripts SQL manuales también activan los triggers, aunque necesitan después un reintento explícito para enviar los cambios.
+Cada sucursal tiene un proyecto/prefijo diferente en MENU_PROJECTS_JSON y un catálogo independiente. No se permite asignar el mismo proyecto a dos sucursales. Ocultar un producto públicamente no cambia su campo activo ni impide seleccionarlo en comandas. La disponibilidad pública puede seguir stock o ser manual.
 
-## Arquitectura implementada
+## Flujo actual
 
-1. El backend guarda los datos originales en Turso y los metadatos en tablas complementarias.
-2. Triggers transaccionales incrementan la revisión pendiente cuando cambia información relevante.
-3. Un hook de las rutas comerciales ejecuta el sincronizador después del commit. La respuesta comercial conserva su resultado aunque falle la carta. No hay trabajos en segundo plano que un alojamiento serverless pueda interrumpir después de responder.
-4. El sincronizador toma una instantánea consistente en una transacción de lectura, arma el catálogo mediante una lista explícita de campos y lo envía al almacenamiento local o al receptor remoto.
-5. El receptor valida y publica `public/catalog/menu.json` mediante temporal, fsync y rename en el mismo filesystem. Un lock entre procesos y la revisión del archivo impiden sobrescribir una revisión nueva con otra vieja. Los reintentos de una misma revisión/contenido no reescriben el catálogo; se calcula SHA-256 del contenido sin fecha/revisión. Una revisión nueva puede requerir una escritura aunque tenga contenido equivalente, para mantener el control de concurrencia.
-6. Nginx sirve exclusivamente archivos estáticos; Cloudflare Tunnel expone los hostnames configurados posteriormente.
+1. El administrador modifica datos mediante su sesión y permisos existentes.
+2. Turso guarda información comercial y metadatos. Los triggers incrementan la revisión relevante dentro de la misma transacción.
+3. Después del commit, el publicador genera una instantánea consistente y una proyección pública validada.
+4. Storage carga una versión inmutable completa y después reemplaza el manifiesto; nunca elimina primero el catálogo vigente.
+5. Vercel entrega menu.html y sus JS/CSS estáticos. No hay middleware, SSR ni función pública para la carta.
+6. El navegador descarga directamente de Supabase el catálogo de su sucursal y las imágenes que necesite. Búsqueda y categorías funcionan localmente.
 
-La visita pública tiene **cero consultas a Turso y cero ejecuciones del backend**. La entrada `menu.html` sólo importa `src/menu/`, React y su CSS. No importa autenticación, QR, panel administrativo ni `api.js`. Búsqueda y categorías trabajan en memoria sobre una descarga de `/catalog/menu.json`.
+Por visita pública: **0 consultas a Turso, 0 llamadas al backend, 0 comprobaciones de sesión, 0 polling y 0 WebSockets**. Hay dos solicitudes JSON iniciales por montaje: manifiesto pequeño y versión inmutable; sólo recargar o un reintento explícito vuelve a consultar. Las fotografías tienen lazy loading y no usan transformaciones dinámicas de Supabase o Vercel.
 
-El hook agrupa cada petición masiva en un solo intento de publicación. Dos pasadas como máximo permiten recoger cambios concurrentes; errores persistentes requieren reintento manual o una siguiente modificación. Las categorías globales sincronizan las sucursales pendientes. No se incorporaron polling, WebSockets, cron ni service worker a la carta. El polling de mesas que ya tenía el administrador sigue siendo parte del sistema existente.
+## Almacenamiento y abstracción
 
-## Archivos
+MENU_STORAGE_DRIVER selecciona supabase, local o remote. En Vercel se rechaza el driver local para no escribir en su filesystem efímero. La demo local selecciona local explícitamente e ignora las credenciales de producción. Sin un driver explícito, un receptor configurado selecciona remote, y SUPABASE_URL selecciona supabase; en producción conviene definirlo expresamente.
 
-- `backend/src/db/menu-schema.sql`, `migrate-menu.js`: migración explícita, idempotente y aditiva, con tablas `menu_config`, `menu_products` y triggers.
-- `backend/src/menu/catalog.js`, `repository.js`, `publisher.js`: proyección pública, instantáneas, edición de metadatos y sincronización persistente.
-- `backend/src/menu/storage.js`, `transport.js`, `receiver.js`: archivos, imágenes, transporte local/remoto y HMAC.
-- `backend/src/menu/maintenance.js`, `demo.js`: mantenimiento supervisado y demostración aislada.
-- `backend/src/routes/menu.routes.js` y registro en `routes/index.js`: API administrativa y hook de publicación.
-- `frontend/src/components/CartaDigital.jsx`, `cartaDigital.css`, `lib/menuImages.js`: las cuatro pestañas y compresión previa.
-- `frontend/src/menu/`, `menu.html`, `vite.menu.config.js`: frontend público y build independiente.
-- `frontend/src/App.jsx`, `components/AppNav.jsx`: integración en la navegación del administrador.
-- `deploy/`, Compose, `.dockerignore`, ejemplos de entorno: preparación para Ubuntu.
-- `backend/test/menu.test.js`, `frontend/test/menu.test.js`: pruebas nuevas. Cuatro fixtures anteriores usan limpieza asíncrona y liberación del driver SQLite para Windows; `npm test` evita ejecutar los scripts de transformación que estaban dentro de `test/`.
-- Ambos `package.json` y lockfiles npm/pnpm: se agregaron Sharp y QRCode; no se eliminaron lockfiles existentes.
+Organización en el bucket público menu-images:
 
-## Migración y activación
+    <proyecto>/products/<sha256>.webp
+    <proyecto>/branding/<sha256>.webp
+    <proyecto>/covers/<sha256>.webp
+    <proyecto>/catalog/manifest.json
+    <proyecto>/catalog/revisions/<revision>-<hash>.json
 
-La aplicación no ejecuta migraciones al iniciar. `MENU_ENABLED=false` mantiene deshabilitadas las rutas de carta y el hook. Antes de activarlo, respaldar Turso, verificar las migraciones anteriores de sucursales y ejecutar manualmente, en la base elegida:
+Los metadatos Turso conservan las referencias lógicas /media/products|branding|covers/<hash>.webp. El frontend y la vista previa las resuelven contra la base pública y el proyecto correcto; esto permite migrar de proveedor sin reescribir todas las referencias. Las URLs no llevan claves ni parámetros aleatorios.
 
-```sh
-cd backend
-npm ci
-npm run db:migrate-menu
-```
+El adaptador usa fetch REST, sin incorporar el SDK de Auth/Realtime/DB de Supabase ni dependencias nuevas. La secret key se envía sólo por el header apikey desde el backend. No es un JWT y no se envía como Authorization Bearer. Nunca se importa al frontend.
 
-No cambia ni duplica productos, precios, ventas o comandas. Los locales existentes reciben una configuración despublicada; los locales nuevos la reciben mediante trigger. Los metadatos públicos tienen una relación uno a uno por `producto_id`. Se usan consultas parametrizadas con el cliente libSQL existente para snapshots y lotes; los nombres de columnas aceptados están limitados por Zod.
+## Publicación, concurrencia y recuperación
 
-Después configurar almacenamiento/receptor, proyectos y URL; habilitar `MENU_ENABLED=true`, reiniciar el backend y entrar como administrador a **Carta digital**. Revisar Productos y Personalización antes de pulsar Publicar. Hasta la primera sincronización el archivo puede no existir: el frontend muestra su estado de error recuperable.
+menu_config conserva revisión guardada/publicada, hash, fecha exitosa y error. menu_publication_targets registra la huella del destino confirmado: al cambiar de disco a Supabase o cambiar bucket/prefijo, la primera publicación no se omite aunque las revisiones coincidan.
 
-## Variables
+menu_publication_locks proporciona exclusión persistente entre procesos e instancias de Vercel. El lock se obtiene antes de tomar la instantánea y se mantiene hasta completar publicación y confirmación en Turso. El mutex en memoria sólo reduce trabajo dentro de un proceso. El catálogo remoto también rechaza una revisión menor y conflictos de contenido con una misma revisión.
 
-Las credenciales van sólo al backend/receptor, nunca a Vite ni al navegador público.
+No se presupone soporte de reemplazos condicionales If-Match en la API REST. Por eso los locks no vencen automáticamente: un escritor lento no puede ser sustituido sólo porque pasó un plazo. Un error HTTP terminado libera el lock y deja los cambios pendientes. Un corte de red al reemplazar el manifiesto con resultado incierto lo conserva. Un upload incierto de una versión inmutable se puede reintentar de forma segura: todavía no cambió el puntero.
 
-- `MENU_ENABLED`: interruptor del backend, inicialmente `false`.
-- `MENU_STORAGE_PATH`: raíz persistente. Contiene el marcador `.jpcfix-menu-volume` y un directorio por proyecto; puede estar en otro disco. Relativa al proceso en desarrollo; absoluta y fuera del checkout en Ubuntu.
-- `MENU_PROJECTS_JSON`: mapa de IDs de sucursal a slugs únicos, por ejemplo `{"1":"cliente-sede1","2":"cliente-sede2"}`. Usar un slug distinto por carta. No compartir un proyecto entre sucursales.
-- `MENU_PUBLIC_BASE_URL`: URL permanente completa, terminada en `/carta`, para una única sucursal o fallback.
-- `MENU_PUBLIC_URLS_JSON`: mapa de sucursal a URL completa para instalaciones con varios hostnames.
-- `MENU_QR_READY`: `true` únicamente después de verificar dominio HTTPS definitivo; no generar QR definitivo con localhost o un túnel temporal.
-- `MENU_PUBLISHER_URL`: vacío para escritura local persistente; origen HTTPS del receptor remoto, o `http://publisher:4100` en una red Docker interna.
-- `MENU_PUBLISHER_KEYS_JSON`: mapa proyecto/secreto aleatorio independiente, de al menos 32 caracteres, presente en backend remitente y receptor. El receptor sólo debe recibir claves de su cliente.
-- `MENU_ALLOW_INTERNAL_HTTP`: `true` exclusivamente en loopback o red interna controlada. No desactiva HMAC.
-- `MENU_CF_ACCESS_CLIENT_ID`, `MENU_CF_ACCESS_CLIENT_SECRET`: Service Token de Cloudflare Access para el receptor remoto, si se habilita la segunda capa de autenticación.
-- `MENU_RECEIVER_HOST`, `MENU_RECEIVER_PORT`: receptor nativo, por defecto `127.0.0.1:4100`; Docker lo enlaza a su red interna.
-- `MENU_RETENTION_DAYS`: retención de mantenimiento, mínimo 30 días.
-- `MENU_MAINTENANCE_OFFLINE`: confirmación operativa para limpieza con todos los escritores detenidos; no habilitar en el servicio normal.
+Reintentar puede reconciliar un envío incierto si una lectura autenticada del origen encuentra exactamente la revisión y el hash previstos. El objeto ya confirmado permite liberar el lock y continuar. Si no se puede confirmar, o Vercel termina abruptamente la función antes de guardar su resultado, el caso requiere revisión técnica; no se borra el lock automáticamente. Se prioriza no sobrescribir precios nuevos. La recuperación supervisada está en DEPLOY_VERCEL.md.
 
-## API administrativa
+Una petición realiza como máximo dos pasadas; no existen retries infinitos ni trabajos posteriores a la respuesta que Vercel pudiera suspender. Los fallos no revierten ventas o cambios comerciales. Sí pueden añadir latencia a una modificación relevante porque la sincronización se espera antes de responder. Cada solicitud Storage tiene timeout de 8 segundos; configurar un margen de duración suficiente en el backend y ensayar latencia real.
 
-Todas las rutas usan JWT Bearer, usuario activo, rol administrador y sucursal del usuario, nunca una sucursal proporcionada en el body. Prefijo `/api/menu`:
+Repetir una revisión ya confirmada no vuelve a generar/cargar el objeto. Se usa hash para detectar conflictos y revisión para evitar repeticiones. Una revisión nueva puede escribir de nuevo el JSON aunque sólo difieran sus metadatos, para mantener el control de versiones. Una venta sin transición pública sólo verifica el estado persistente, sin generar ni cargar catálogo. Después de un fallo, el hook automático no vuelve a intentar Storage en cada venta: los cambios quedan pendientes hasta un reintento explícito o una nueva edición desde Carta digital, Carta/Stock o Categorías. Los lotes se publican al finalizar la operación, no por cada producto.
 
-- `GET /`: configuración, productos, preview y estado; una instantánea de lectura, sin polling.
-- `GET /preview`: catálogo de vista previa, accesible sólo al administrador.
-- `PUT /config`: nombre, descripción, bienvenida, colores, logo y portada.
-- `PUT /products`: `{ids, data}`; hasta 500 IDs de la misma sucursal, en una transacción. Descripción, imagen, visible, destacado, orden y disponibilidad; no acepta precios privados ni cambios comerciales.
-- `POST /images`: `{kind, base64}`; admite productos, branding y covers. Después se guarda la referencia desde la edición correspondiente.
-- `POST /publish`: `{published:true|false}`; guarda la decisión y sincroniza.
-- `POST /retry`: reintento acotado.
+## Fotografías y referencias
 
-La pestaña Publicación distingue revisión guardada/publicada, pendientes, error y última publicación exitosa. Despublicar sin conexión queda pendiente: la última carta válida sigue disponible hasta que se sincronice. Es una limitación inherente a servir archivos estáticos desde un origen desconectado.
+La compresión del navegador intenta 50–100 KB, máximo 800 px, antes de transferir. El servidor vuelve a validar y decodificar JPEG/PNG/WebP estáticos: hasta 5 MB de entrada, 16 MP y dimensiones de 16 a 8000 px. El JSON de la API tiene límite de 1 MB y el base64 límite de 900.000 caracteres. Sharp reorienta y recodifica WebP sin EXIF, en memoria; el resultado no supera 2 MB. El catálogo tiene un límite propio de 1 MB, inferior al del bucket.
 
-## Fotografías y conservación
+Una fotografía nueva se guarda antes de actualizar la referencia. Los hashes generan URLs inmutables; reemplazar o quitar una imagen conserva el archivo anterior para las visitas que aún usan el catálogo previo. La API comprueba que una referencia asignada existe dentro del proyecto del administrador. No se aceptan URLs arbitrarias, SVG, archivos ejecutables ni rutas con traversal.
 
-El navegador reduce a 800 px, intenta 100 KB y envía WebP. Se rechazan más de 5 MB originales y más de 16 MP en compresión local. La API limita el JSON a 1 MB y el base64 a 900.000 caracteres. El receptor admite hasta 5 MB binarios y vuelve a decodificar con Sharp: sólo JPEG/PNG/WebP estáticos, 16 a 8000 px por dimensión y máximo 16 MP. Reorienta, conserva proporciones, reduce a 800 px y recodifica WebP sin conservar EXIF. No acepta SVG, GIF, rutas de cliente ni archivos ejecutables. Máximo dos decodificaciones simultáneas en el receptor.
+Al publicar se verifican las referencias nuevas mediante listados por carpeta, en lugar de una petición por foto. Esto también detecta fotos heredadas del disco que aún no estén en Supabase: se conserva la última carta válida y se muestra un error, sin publicar referencias rotas. No se importan ni borran fotos comerciales automáticamente. La despublicación puede aplicarse aunque falten fotos.
 
-Las URLs son `/media/products|branding|covers/<sha256>.webp`; reemplazar crea otra URL. La imagen se guarda antes de cambiar Turso; si falla la publicación, la anterior continúa existiendo. Quitar una fotografía elimina la referencia, no el archivo que alguien podría tener en caché. Nunca se importa automáticamente `productos.imagen`: podría ser una URL externa o efímera. Cargar explícitamente las fotos que se quieran publicar.
+No se instaló una limpieza automática del bucket. Para depurar versiones: respaldar, detener escritores, comparar referencias actuales de Turso con catálogos conservados y respetar una retención mínima de 30 días antes de eliminar candidatos revisados. El comando anterior menu:maintenance pertenece exclusivamente al almacenamiento local y debe ejecutarse con su driver/perfil correspondiente.
 
-`private/history/` conserva referencias de revisiones publicadas. `npm run menu:maintenance` sólo informa candidatos: originales sin referencia actual en Turso, catálogo actual o historial reciente y con antigüedad superior a la retención, historiales viejos y nonces de más de 24 h. Para eliminar: hacer backup, detener backend y receptor, revisar la simulación y ejecutar con `MENU_MAINTENANCE_OFFLINE=true npm run menu:maintenance -- --apply`. El proceso usa el mismo lock, no sigue enlaces simbólicos y sólo elimina nombres reconocidos dentro del proyecto. No programar automáticamente `--apply`.
+## Panel y experiencia pública
 
-## Seguridad y fallos
+Productos: tarjetas responsive con búsqueda y categoría; edición explícita en modal de nombre, categoría, precio de mesa, foto y metadatos públicos. Reutiliza el servicio comercial. Ver ADMINISTRACION_CARTA.md para perfiles, permisos, guardado y pruebas.
 
-HMAC-SHA256 cubre método, ruta/proyecto, timestamp, nonce y hash del cuerpo. Ventana temporal de 60 s; nonces persistentes reservados con creación exclusiva impiden repetición tras reinicios. Comparación de firma en tiempo constante. No se siguen redirects. HTTPS remoto obligatorio salvo autorización de red interna. El receptor no tiene Turso/JWT ni endpoints de lectura pública del catálogo.
+Personalización: nombre, descripción, bienvenida, colores, logo, portada y vista previa móvil. Cargar/quitar branding guarda también el texto de personalización actual para no perder cambios pendientes. El panel diferencia guardado pendiente, error de publicación y sincronización exitosa. Stock también muestra el resultado sin consultas adicionales, mediante headers de la respuesta de guardado.
 
-El receptor limita 60 solicitudes/minuto por conexión de origen; detrás de un solo túnel puede compartir ese cupo. Las rutas administrativas limitan 120/minuto por usuario por proceso. Para varias instancias, aplicar también el límite en Cloudflare Access/WAF o proxy privado; los buckets de tasa son locales, los nonces y locks son persistentes y compartidos.
+Publicación: estado, fechas, revisiones, error, publicar/despublicar, reintentar, actualizar estado manualmente y abrir carta. Una despublicación pendiente aún no retiró la última carta pública.
 
-React escapa el texto y no se utiliza HTML del catálogo. Colores y referencias se validan con expresiones estrictas. Las APIs usan Bearer explícito, no cookies de sesión automáticas; los endpoints nuevos no dependen de cookies y por ello no agregan un token CSRF separado. Nginx aplica CSP y sólo permite `/carta`, assets compilados, catálogo, WebP versionados y health. No tiene upstream al administrador.
+Código QR: generación local con QRCode, exportación PNG/SVG, copiar, abrir e imprimir cartel. Sólo se habilita con URL HTTPS definitiva y MENU_QR_READY=true; no se generó un QR definitivo con una URL de prueba. Las pruebas de biblioteca usan dominios reservados de ensayo.
 
-Un error de carta no revierte ventas: el hook se ejecuta después del commit y captura sus errores. El transporte remoto tiene un timeout de 8 segundos; un cambio relevante puede añadir esa espera a la respuesta comercial si el receptor no responde. Una venta sin transición pública sólo verifica la revisión, sin regenerar ni enviar catálogo. Evaluar un worker de outbox separado si se necesita eliminar completamente esa latencia, especialmente con catálogos grandes; no se instaló un daemon adicional.
+La carta incluye identidad, portada/logo, promociones, destacados, agotados, precios ARS mediante Intl.NumberFormat, búsqueda y categorías, skeleton, errores recuperables, placeholders y movimiento reducido. No incluye carrito, pedidos, pagos, registro ni llamada al mozo.
 
-El marcador de volumen y la reserva mínima de 100 MiB impiden escribir cuando falta el almacenamiento. Después de una caída con `private/publish.lock` huérfano, detener todos los escritores, confirmar que no existe publicación activa y mover el lock a una ubicación de diagnóstico antes de reintentar. No se elimina automáticamente por antigüedad: hacerlo podría abrir dos escritores simultáneos.
+## Rutas y builds Vercel
 
-## Pruebas y mediciones
+El build principal ahora es multipágina: index.html para el administrador y menu.html para la carta. frontend/vercel.json reescribe /carta y /carta/<proyecto> al archivo estático menu.html. No se manda esa ruta al backend. /carta utiliza un proyecto por defecto opcional; para múltiples sucursales usar la ruta explícita.
 
-En Windows, Node 24.15.0, bases libSQL locales aisladas:
+El frontend recibe únicamente VITE_MENU_STORAGE_PUBLIC_URL, VITE_MENU_PROJECTS_JSON y VITE_MENU_DEFAULT_PROJECT. Resuelve el proyecto con una lista explícita y rechaza rutas no configuradas. Si no hay base Storage, conserva el modo local /catalog/menu.json para la demo. No habilitar producción con esa variable vacía.
 
-- Backend: 30 pruebas aprobadas; incluye 10 escenarios nuevos que comprueban migración idempotente, fuente de precios, roles, aislamiento, metadatos, categorías globales, stock/promociones, caída de disco, recuperación, imágenes, HMAC/replay tras reiniciar receptor, transporte remoto, JSON estricto y concurrencia con lectores activos. También pasaron las pruebas previas de comandas, mesas, autenticación y productos.
-- Frontend: 9 pruebas aprobadas, incluidas representación de carta, escape de XSS, agotados, promociones, skeleton, despublicación y generación SVG/PNG local de QR.
-- Compilación administrativa y pública aprobadas. No existe una configuración de lint en el repositorio; se verifica sintaxis de módulos JS y JSX mediante Node/build.
-- Build público medido: JavaScript 149,31 KB sin comprimir / **48,30 KB gzip**, CSS 5,61 KB / **1,89 KB gzip**, HTML 0,52 KB / 0,35 KB gzip. Dentro de los objetivos de 100/20 KB comprimidos.
-- Navegador: carta pública a 390×844 y escritorio, búsqueda de Malbec y filtro Promociones, login administrativo de demo y las cuatro pestañas. El QR definitivo permanece deshabilitado en desarrollo.
-- La foto sintética de prueba valida dimensiones/formato/metadatos; su peso no representa una foto gastronómica real. El objetivo habitual 50–100 KB se intenta, no se garantiza. Medir con las fotos definitivas.
+Se conserva build:menu y dist-menu para un proyecto Vercel público separado o Nginx. deploy/vercel.menu.json es una plantilla opcional para ese despliegue. No es necesario crear otro proyecto si se conserva el build multipágina del frontend actual.
 
-El catálogo de demo de cuatro productos mide 1.074 bytes. El catálogo de producción no se leyó para esta implementación. Su peso depende de cantidad de productos y descripciones; medirlo antes de publicar. La UI hace una solicitud de catálogo por montaje y otra sólo si el usuario pulsa reintentar tras un error. No descarga el backend ni QR en el build público.
+## Seguridad
 
-Docker, Nginx y Cloudflare no están instalados/configurados en este entorno: los archivos están preparados, pero no se afirma haber verificado sus procesos, healthchecks, caché real, reinicios o permisos Linux. Esas comprobaciones forman parte del procedimiento de ensayo en Ubuntu. La inspección de build y los tests no sustituyen esa verificación.
+Todas las rutas /api/menu requieren usuario activo, JWT Bearer, administrador y sucursal verificada en Turso. El body no decide la sucursal. Zod limita columnas y tipos; consultas parametrizadas; React escapa texto; referencias públicas restringidas. El frontend no recibe secret keys, tokens de publicación, credenciales Turso ni owners de locks.
 
-La instalación de npm informó vulnerabilidades en dependencias existentes/transitivas (21 backend, 7 frontend en esta resolución). No se aplicó `npm audit fix --force` ni se cambiaron automáticamente las bibliotecas comerciales. Revisar el informe antes del despliegue; la carta pública no incluye `xlsx`, Express ni el tooling de backend.
+El bucket público permite lectura; no se agregaron políticas RLS de escritura pública. Las escrituras pasan por el backend autorizado. El probe incluye un intento sin API key; opcionalmente SUPABASE_PUBLISHABLE_KEY permite comprobar también el rol anon sin sesión. Un 401 del gateway sin API key no constituye una inspección completa de RLS. No se modificaron políticas, buckets, usuarios ni permisos durante el desarrollo.
 
-## Desarrollo local sin infraestructura
+Los límites administrativos son por usuario/proceso y no sustituyen un límite global del proveedor/WAF. La imagen se procesa sólo al cargarla. Un cliente público nunca ejecuta un controlador dinámico para imágenes o catálogo.
 
-```sh
-cd frontend
-npm ci
-npm run build:menu
-cd ../backend
-npm ci
-npm run menu:demo
-```
+## Pruebas, resultados y límites
 
-Abrir `http://127.0.0.1:8082/carta`. La demo crea sólo `.menu-storage/demo.db` y sus archivos de prueba, ignora las credenciales Turso del entorno, usa la API en 4001 y sólo escucha en loopback. Se publica exclusivamente el catálogo ficticio de demo; la migración normal sigue despublicando inicialmente.
+- Antes de adaptar: 30 tests backend y 9 frontend aprobados.
+- Después de adaptar: 38 tests backend y 12 frontend aprobados. Incluyen autenticación, sucursales, productos, comandas, mesas, precios, Storage REST simulado, imágenes/reemplazo, destino nuevo, fallos, despublicación, dos instancias concurrentes, reconciliación de respuesta perdida y validación de precios en JSON público.
+- Compilaron tanto el administrador multipágina como la carta independiente. check:menu recorre la entrada pública y sus imports, mide gzip y rechaza indicadores del cliente privado o credenciales. No existe script/configuración de lint; se realiza verificación de sintaxis de módulos y compilación JSX.
+- Build multipágina medido: 49.251 bytes de JS gzip y 1.889 bytes de CSS gzip para el grafo público. Build independiente: 49.127 / 1.889 bytes. Recalcular con npm run check:menu después de cualquier cambio; los hashes/tamaños pueden variar ligeramente.
+- Fixture de 100 productos ficticios: catálogo de 21.477 bytes, 1.236 bytes gzip; generación media 0,42 ms sobre 100 iteraciones en esta máquina. No incluye red ni Turso.
+- Imagen sintética sólida 1200×800: salida WebP de 852 bytes y aproximadamente 65 ms de procesamiento; no representa una foto gastronómica real. No se garantiza 50–100 KB sin medir las fotos definitivas. RSS observado del proceso de medición: aproximadamente 65,6 MB, no un pico certificado de Vercel.
+- Navegador local: login de demo, edición/restauración de descripción, reflejo en catálogo estático, búsqueda, personalización/vista previa y pestañas Publicación/QR. No se modificaron datos comerciales.
+- Probe Supabase real aprobado el 7/12/2026, tras leer las variables agregadas por el usuario en el .env de la raíz. Bucket público menu-images, límite 2.097.152 bytes y MIME WebP/JPEG/PNG/JSON confirmados. Upload de 67 bytes, lectura pública HTTP 200 con contenido coincidente, lectura autenticada/listado correctos, duplicado rechazado y reemplazo confirmado. Escritura sin API key rechazada HTTP 400. Los dos nombres de ensayo se eliminaron y su ausencia se verificó en el origen autenticado. Upload medido: 313 ms; secuencia completa: 5.009 ms. No se tocó catálogo comercial ni Turso. La clave no se imprimió. La prueba del rol anon con publishable key sigue sin ejecutarse porque no se aportó esa clave opcional.
 
-Para administrar la demo, en otra terminal PowerShell dentro de `frontend/`:
+Además de ese probe inicial, se hicieron pruebas reales posteriores de edición/publicación contra Storage con una base local y un prefijo exclusivos de ensayo; ver PRUEBAS_PROPAGACION_CARTA.md. No se realizaron pruebas masivas, despliegues Vercel, migraciones remotas, impresión física ni escaneo de un QR definitivo. Tampoco se midió la facturación real de las cuentas. Las cuotas dependen del plan y organización; ver la guía de despliegue y sus fuentes oficiales.
 
-```powershell
-$env:VITE_API_URL='http://127.0.0.1:4001/api'
-npm run dev -- --host 127.0.0.1 --port 5175
-```
+## Archivos modificados y creados
 
-Ingresar en `http://127.0.0.1:5175` con `demo@demo` / `demo-local-only`. No usar esas credenciales ni el script demo en producción. Detener con Ctrl+C. Los archivos de demo quedan ignorados por Git y no se empaquetan en Docker. El servidor estático Express de la demo sólo facilita la prueba local: en producción se usa Nginx.
+- Backend: menu-schema.sql y migrate-menu.js; catalog.js, repository.js, publisher.js y transport.js; storage.js conserva la alternativa local y reutiliza images.js; supabaseStorage.js y publicationLock.js implementan el perfil actual; menu.routes.js integra referencias/URLs; demo.js fija explícitamente su driver local.
+- Verificación: verify-supabase.js, measure.js, menu-supabase.test.js y support/fake-supabase.js; ajustes de aislamiento en menu.test.js. Se agregaron scripts npm sin nuevas dependencias ni cambios de lockfiles.
+- Frontend: MenuPage.jsx, location.js, CartaDigital.jsx; configuración multipágina en vite.config.js, manifest del build independiente, vercel.json, plantilla deploy/vercel.menu.json y scripts/check-menu-build.js. Tests de rutas, medios y SSR; ajustes del entorno Vite de pruebas.
+- Configuración/documentación: ejemplos de entorno de backend/frontend, este archivo, DEPLOY_VERCEL.md, README y documentación histórica del servidor propio.
 
-Para Docker local, seguir el perfil de ensayo de `DEPLOY_UBUNTU_SERVER.md`; en Windows usar un directorio local persistente y preparar el marcador manualmente, sin simular un montaje Ubuntu.
+Las migraciones aditivas y todas las variables/pasos para ensayar y desplegar se detallan en [DEPLOY_VERCEL.md](DEPLOY_VERCEL.md). El desarrollo puede probarse íntegramente con la demo local sin Supabase ni producción.
 
-## Caché y límites de actualización
 
-El catálogo usa `max-age=60, must-revalidate`, sin stale-while-revalidate. Los assets con hash y WebP versionados duran un año. HTML requiere revalidación. Configurar Cloudflare para respetar el origen y **no forzar un TTL mayor** ni Always Online sobre JSON. Verificar Age/Cache-Control en el origen y edge.
+## Corrección de propagación del 7/12/2026
 
-Con esa política y origen disponible, una **nueva carga o recarga** puede mostrar un precio anterior hasta 60 segundos después de publicarlo; la misma edad HTTP debe conservarse entre CDN y navegador. Una pestaña ya abierta mantiene su instantánea hasta recargar: no hay polling ni actualización en vivo. Un fallo de sincronización no tiene un plazo máximo: permanece la última versión válida y el panel lo muestra pendiente.
+En Supabase se publica primero catalog/revisions/<revision>-<hash>.json (inmutable, max-age=31536000) y después catalog/manifest.json (puntero pequeño, max-age=5). El frontend descarga únicamente el manifiesto al abrir o recargar y luego el catálogo que éste referencia. No hay polling ni sockets. La caché larga de imágenes y versiones se conserva.
 
-## Referencias técnicas consultadas
+La prueba real mostró que max-age=5 y Cache-Control: no-cache no bastan para invalidar el CDN. Por eso sólo el manifiesto usa cacheNonce=floor(horaCliente/15000): una clave determinista compartida por todas las visitas en la misma ventana de 15 segundos, sin azar, identificadores por visitante ni temporizadores de red. Una ventana nueva consulta el origen; las visitas siguientes reutilizan el CDN. Objetivo: menos de 30 segundos al recargar después de guardar, bajo conectividad normal y reloj del cliente correcto. No es un SLA global de Supabase. Una pestaña abierta conserva su instantánea hasta recargar. Ver mediciones en PRUEBAS_PROPAGACION_CARTA.md.
 
-- [Sharp: límites de entrada](https://sharp.pixelplumbing.com/api-constructor/) y [salida WebP](https://sharp.pixelplumbing.com/api-output/).
-- [Nginx: rutas, alias y archivos estáticos](https://nginx.org/en/docs/http/ngx_http_core_module.html).
-- [Cloudflare Tunnel: ingress y catch-all](https://developers.cloudflare.com/tunnel/features/locally-managed-tunnels/configuration-file/).
-- [Cloudflare Access: Service Tokens](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/).
+El antiguo catalog/menu.json sólo se lee como transición cuando todavía no existe manifiesto. Ya no es el archivo autoritativo del perfil Supabase; no debe usarse para comprobar cambios ni para revertir sólo el frontend. Los perfiles local/remote mantienen su protocolo anterior. No se borran versiones ni imágenes antiguas automáticamente.
 
-El despliegue, backup, restauración, mantenimiento de montajes y reversión se detallan en `DEPLOY_UBUNTU_SERVER.md`.
+Supabase documenta invalidación de hasta 60 segundos y el parámetro cacheNonce en [Smart CDN](https://supabase.com/docs/guides/storage/cdn/smart-cdn).
+
+
+La etapa de perfiles y edición simplificada se detalla en [ADMINISTRACION_CARTA.md](ADMINISTRACION_CARTA.md).

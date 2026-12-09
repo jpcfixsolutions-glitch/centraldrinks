@@ -11,6 +11,7 @@ process.env.TURSO_DATABASE_URL=`file:${path.join(temp,'local.db')}`;
 process.env.TURSO_AUTH_TOKEN='';
 process.env.JWT_SECRET='local-test-secret-only-menu';
 process.env.MENU_ENABLED='true';
+process.env.MENU_STORAGE_DRIVER='local';
 process.env.MENU_STORAGE_PATH=temp;
 process.env.MENU_PROJECTS_JSON='{"1":"test-one","2":"test-two"}';
 process.env.MENU_PUBLIC_BASE_URL='http://localhost:8080/carta';
@@ -163,6 +164,7 @@ test('publicación atómica y concurrente: ningún JSON parcial y nunca retroced
   assert.equal(hashContent({...clean,revision:1}),hashContent({...clean,revision:2}));
 });
 test('transporte remoto completo conserva autenticación y publica sin disco en el backend',async()=>{
+  process.env.MENU_STORAGE_DRIVER='remote';
   process.env.MENU_PUBLISHER_URL=receiverUrl;
   process.env.MENU_PUBLISHER_KEYS_JSON=JSON.stringify({'test-one':secret});
   process.env.MENU_ALLOW_INTERNAL_HTTP='true';
@@ -170,5 +172,5 @@ test('transporte remoto completo conserva autenticación y publica sin disco en 
     const result=await api('/menu/config',{body:{welcome:'Publicación por receptor privado'}});
     assert.equal(result.status,200);assert.equal(result.data.pending,false);
     assert.equal(JSON.parse(await readFile(publicFile('test-one'),'utf8')).restaurant.welcome,'Publicación por receptor privado');
-  }finally{process.env.MENU_PUBLISHER_URL='';process.env.MENU_ALLOW_INTERNAL_HTTP='false';}
+  }finally{process.env.MENU_PUBLISHER_URL='';process.env.MENU_ALLOW_INTERNAL_HTTP='false';process.env.MENU_STORAGE_DRIVER='local';}
 });

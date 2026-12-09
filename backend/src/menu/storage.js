@@ -1,7 +1,6 @@
 import { mkdir, readFile, writeFile, rename, unlink, open, stat } from 'node:fs/promises';
 import path from 'node:path';
-import { createHash, randomUUID } from 'node:crypto';
-import sharp from 'sharp';
+import { randomUUID } from 'node:crypto';
 import { catalogSchema, hashContent } from './catalog.js';
 
 export class MenuStorage {
@@ -45,18 +44,12 @@ export class MenuStorage {
     } finally { await unlink(temporary).catch(error => { if (error.code !== 'ENOENT') throw error; }); }
   }
   async image(project, kind, bytes) {
-    if (!['products','branding','covers'].includes(kind)) throw new Error('Destino de imagen inválido');
-    if (!Buffer.isBuffer(bytes) || !bytes.length || bytes.length > 5 * 1024 * 1024) throw Object.assign(new Error('Imagen demasiado grande (máximo 5 MB)'), { status: 400 });
-    const pipeline = sharp(bytes, { limitInputPixels: 16000000, failOn: 'warning' });
-    const meta = await pipeline.metadata();
-    if (!['jpeg','png','webp'].includes(meta.format) || (meta.pages ?? 1) !== 1 || meta.width < 16 || meta.height < 16 || meta.width > 8000 || meta.height > 8000) throw Object.assign(new Error('Usar JPEG, PNG o WebP estático de 16 a 8000 px y hasta 16 MP'), { status: 400 });
-    // Re-encoding strips EXIF, ICC and all executable/trailing input data.
-    const output = await pipeline.rotate().resize({ width: 800, height: 800, fit: 'inside', withoutEnlargement: true }).webp({ quality: 78, effort: 4 }).toBuffer();
-    const digest = createHash('sha256').update(output).digest('hex');
+    const {prepareMenuImage}=await import('./images.js');
+    const { output, path: reference, key } = await prepareMenuImage(kind, bytes);
     const base = await this.ready(project);
-    const target = path.join(base, 'public/media', kind, `${digest}.webp`);
+    const target = path.join(base, 'public/media', key);
     await this.atomic(target, output);
-    return `/media/${kind}/${digest}.webp`;
+    return reference;
   }
   async publish(project, input) {
     const catalog = catalogSchema.parse(input);

@@ -14,8 +14,9 @@ before(async () => {
   server = await createServer({
     root: fileURLToPath(new URL('..', import.meta.url)),
     configFile: false,
+    optimizeDeps: { noDiscovery: true, include: [] },
     esbuild: { jsx: 'automatic' },
-    server: { middlewareMode: true, hmr: false },
+    server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
     plugins: [{
       name: 'subscription-test-contexts',

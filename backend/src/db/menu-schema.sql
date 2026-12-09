@@ -1,4 +1,18 @@
 -- Additive only. Run explicitly after backing up Turso; never at application startup.
+-- No lease expiry: a stalled serverless writer must never be replaced blindly.
+CREATE TABLE IF NOT EXISTS menu_publication_locks (
+  sucursal_id INTEGER PRIMARY KEY REFERENCES sucursales(id),
+  owner TEXT NOT NULL,
+  target TEXT NOT NULL,
+  revision INTEGER,
+  content_hash TEXT,
+  uncertain INTEGER NOT NULL DEFAULT 0,
+  started_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS menu_publication_targets (
+  sucursal_id INTEGER PRIMARY KEY REFERENCES sucursales(id),
+  target TEXT NOT NULL
+);
 CREATE TABLE IF NOT EXISTS menu_config (
   sucursal_id INTEGER PRIMARY KEY REFERENCES sucursales(id),
   name TEXT NOT NULL DEFAULT '',

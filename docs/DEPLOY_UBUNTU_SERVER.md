@@ -1,5 +1,7 @@
 # Despliegue posterior en Ubuntu Server · JPCFIX
 
+Este perfil se conserva como alternativa futura. La etapa vigente usa Vercel + Supabase y se documenta en DEPLOY_VERCEL.md. Para volver al servidor propio, seleccionar explícitamente MENU_STORAGE_DRIVER=local o remote, copiar los medios bajo supervisión y detener escritores del proveedor anterior antes de cambiar de destino.
+
 Esta guía prepara un despliegue manual. No se ejecutaron comandos en un servidor de producción, DNS o cuenta Cloudflare. Los ejemplos `example.invalid` son marcadores, nunca dominios para imprimir un QR.
 
 ## 1. Distribución y requisitos

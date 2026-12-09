@@ -31,6 +31,7 @@ app.use(
       callback(new Error(`Origen no permitido por CORS: ${origin}`));
     },
     credentials: true,
+    exposedHeaders: ['X-Menu-Sync', 'X-Menu-Revision'],
   })
 );
 app.use(express.json({ limit: '1mb' }));

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:menu": "vite build --config vite.menu.config.js",
+    "check:menu": "node scripts/check-menu-build.js",
     "dev:menu": "vite --config vite.menu.config.js --port 5174",
     "test": "node --test",
     "dev": "vite",

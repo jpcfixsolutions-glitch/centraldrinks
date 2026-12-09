@@ -7,5 +7,5 @@ try {
   const tx = await client.transaction('write');
   try { await tx.executeMultiple(sql); await tx.commit(); }
   catch (error) { await tx.rollback(); throw error; }
-  console.log('Carta digital: tablas y triggers aditivos aplicados. Carta despublicada inicialmente.');
+  console.log('Carta digital: tablas y triggers aditivos aplicados. Cartas nuevas despublicadas; configuración existente conservada.');
 } finally { client.close(); }

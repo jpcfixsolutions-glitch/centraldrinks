@@ -6,6 +6,8 @@
   "main": "src/server.js",
   "scripts": {
     "menu:receiver": "node src/menu/receiver.js",
+    "menu:verify-supabase": "node src/menu/verify-supabase.js",
+    "menu:measure": "node src/menu/measure.js",
     "menu:demo": "node src/menu/demo.js",
     "db:migrate-menu": "node src/db/migrate-menu.js",
     "test": "node --expose-gc --test test/*.test.js",
@@ -26,7 +28,8 @@
     "db:migrate-suscripcion": "node src/db/migrate-suscripcion.js",
     "db:exportar-ventas": "node src/db/exportar-ventas.js",
     "db:exportar-ultima-caja": "node src/db/exportar-ultima-caja.js",
-    "db:reset-stats": "node src/db/reset-stats.js"
+    "db:reset-stats": "node src/db/reset-stats.js",
+    "db:migrate-menu-role": "node src/db/migrate-menu-role.js"
   },
   "dependencies": {
     "@libsql/client": "^0.14.0",

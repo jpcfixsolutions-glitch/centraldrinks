@@ -13,6 +13,12 @@ export default defineConfig({
       '@': path.resolve(__dirname, './src'),
     },
   },
+  build: {
+    manifest: true,
+    rollupOptions: {
+      input: { index: path.resolve(__dirname, 'index.html'), menu: path.resolve(__dirname, 'menu.html') },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

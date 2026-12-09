@@ -8,6 +8,9 @@
 .menu-storage
 deploy/secrets
 **/*.db
+**/*.db-*
+**/*.sqlite*
+**/.vercel
 **/*.log
 modulo-suscripcion
 backend/src/menu/demo.js

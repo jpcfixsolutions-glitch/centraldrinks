@@ -15,6 +15,12 @@ export function hashContent(catalog) {
   return createHash('sha256').update(JSON.stringify(content)).digest('hex');
 }
 
+export function catalogImages(catalog) {
+  return new Set([catalog.restaurant.logo, catalog.restaurant.cover,
+    ...catalog.categories.flatMap(category => category.products.map(product => product.image)),
+    ...catalog.promotions.map(product => product.image)].filter(Boolean));
+}
+
 export function buildCatalog(config, rows) {
   const groups = new Map();
   const promotions = [];

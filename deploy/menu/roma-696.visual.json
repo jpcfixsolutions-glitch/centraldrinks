@@ -1,0 +1,20 @@
+{
+  "branchId": 2,
+  "branchName": "Roma 696",
+  "proposedStorageProject": "club22-roma-696",
+  "initiallyPublished": false,
+  "personalization": {
+    "name": "Club 22 Vinería",
+    "description": "Sabores para compartir, vinos para disfrutar.",
+    "welcome": "",
+    "primary_color": "#b91c1c",
+    "background_color": "#111113",
+    "cover": null
+  },
+  "logoSource": "frontend/src/menu/assets/club22-logo-definitivo.webp",
+  "backgroundSources": [
+    "frontend/src/menu/assets/club22-interior-768.webp",
+    "frontend/src/menu/assets/club22-interior-1086.webp"
+  ],
+  "note": "Preparación sin ejecutar: subir logo con el endpoint de branding del backend definitivo; usar la referencia devuelta, nunca copiar la URL del prefijo de pruebas."
+}

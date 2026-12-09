@@ -77,6 +77,8 @@ export async function apiFetch(path, options = {}) {
     throw new ApiError(message, response.status);
   }
 
+  const menuStatus = response.headers.get('X-Menu-Sync');
+  if (menuStatus) window.dispatchEvent(new CustomEvent('club22:menu-sync', { detail: { status: menuStatus, revision: response.headers.get('X-Menu-Revision') } }));
   return data;
 }
 

@@ -86,6 +86,10 @@ export function useDataStore({ enabled }) {
     setProductos(p);
   }, []);
 
+  const aplicarProductoCarta = useCallback(product => {
+    setProductos(previous=>previous.map(item=>item.id===product.id?{...item,nombre:product.nombre,categoriaId:product.categoria_id,categoria:product.categoria,precioMesa:product.precio_mesa,activo:Boolean(product.activo),stock:Math.max(0,Number(product.effective_stock))}:item));
+  }, []);
+
   const recargarMesas = useCallback(async () => {
     const m = await mesasApi.listar();
     setMesas(m);
@@ -304,6 +308,7 @@ export function useDataStore({ enabled }) {
     eliminarMetodoPago,
     crearProducto,
     actualizarProducto,
+    aplicarProductoCarta,
     eliminarProducto,
     crearMesa,
     actualizarMesa,

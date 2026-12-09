@@ -30,6 +30,12 @@ export function requireAuth(req, res, next) {
         rol: usuario.rol,
         sucursalId: usuario.sucursalId ?? null,
       };
+      // The dedicated menu role has a closed allowlist, including the /api alias.
+      // Resolve permissions from the current database user, never a stale JWT role.
+      const path = new URL(req.originalUrl, 'http://internal').pathname.replace(/^\/api(?=\/|$)/, '').replace(/\/+$/, '');
+      if (usuario.rol === 'administrador_carta' && !((req.method === 'GET' && path === '/auth/me') || path === '/menu' || path.startsWith('/menu/'))) {
+        return res.status(403).json({ error: 'No tenés permisos para esta acción' });
+      }
       next();
     })
     .catch(next);

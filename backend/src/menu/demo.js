@@ -9,6 +9,7 @@ const root=fileURLToPath(new URL('../../..',import.meta.url));
 const data=path.join(root,'.menu-storage');
 await mkdir(data,{recursive:true});
 const database=path.join(data,'demo.db');
+process.env.MENU_STORAGE_DRIVER='local';
 let fresh=false;try{await access(database);}catch{fresh=true;}
 Object.assign(process.env,{TURSO_DATABASE_URL:pathToFileURL(database).href,TURSO_AUTH_TOKEN:'',JWT_SECRET:randomBytes(32).toString('hex'),CORS_ORIGIN:'http://127.0.0.1:5175,http://localhost:5175',MENU_ENABLED:'true',MENU_STORAGE_PATH:data,MENU_PROJECTS_JSON:'{"1":"demo"}',MENU_PUBLISHER_URL:'',MENU_PUBLIC_BASE_URL:'http://127.0.0.1:8082/carta',MENU_PUBLIC_URLS_JSON:'{}',MENU_QR_READY:'false'});
 await writeFile(path.join(data,'.jpcfix-menu-volume'),'jpcfix-menu-v1');

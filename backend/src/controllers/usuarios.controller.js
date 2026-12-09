@@ -5,7 +5,7 @@ const usuarioSchema = z.object({
   username: z.string().min(3),
   password: z.string().min(4),
   nombre: z.string().min(1),
-  rol: z.enum(['administrador', 'empleado']).default('empleado'),
+  rol: z.enum(['administrador', 'empleado', 'administrador_carta']).default('empleado'),
 });
 
 const usuarioUpdateSchema = usuarioSchema.partial();

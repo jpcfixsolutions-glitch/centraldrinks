@@ -4,5 +4,5 @@ import react from '@vitejs/plugin-react';
 export default defineConfig({
   plugins:[react()],
   base:'/',
-  build:{ outDir:'dist-menu',rollupOptions:{ input:'menu.html' } },
+  build:{ outDir:'dist-menu',manifest:true,rollupOptions:{ input:'menu.html' } },
 });

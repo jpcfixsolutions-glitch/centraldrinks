@@ -43,7 +43,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   password_hash TEXT    NOT NULL,
   nombre        TEXT    NOT NULL,
   rol           TEXT    NOT NULL DEFAULT 'empleado'
-                CHECK (rol IN ('administrador', 'empleado')),
+                CHECK (rol IN ('administrador', 'empleado', 'creador', 'administrador_carta')),
   activo        INTEGER NOT NULL DEFAULT 1
                 CHECK (activo IN (0, 1)),
   sucursal_id   INTEGER REFERENCES sucursales(id),
